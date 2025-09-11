@@ -16,8 +16,10 @@
   "license": "ISC",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.5",
+    "@types/sqlite3": "^3.1.11",
     "axios": "^1.6.7",
-    "formdata-node": "^5.0.0"
+    "formdata-node": "^5.0.0",
+    "sqlite3": "^5.1.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",

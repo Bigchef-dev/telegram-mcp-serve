@@ -10,6 +10,7 @@ import {
   ChatFullInfo,
   SendPollParams
 } from '../../types/index.js';
+import { ChatDatabaseService } from '../database/chat.database.service.js';
 import { TelegramAuthService } from './services/telegram.auth.service.js';
 import { TelegramMessageService } from './services/telegram.message.service.js';
 import { TelegramUpdatesService } from './services/telegram.updates.service.js';
@@ -26,11 +27,11 @@ export class TelegramService implements ITelegramClient {
   private readonly updatesService: TelegramUpdatesService;
   private readonly chatService: TelegramChatService;
 
-  constructor(token: string) {
+  constructor(token: string, chatDatabaseService?: ChatDatabaseService) {
     // Initialize all specialized services with the same token
     this.authService = new TelegramAuthService(token);
     this.messageService = new TelegramMessageService(token);
-    this.updatesService = new TelegramUpdatesService(token);
+    this.updatesService = new TelegramUpdatesService(token, chatDatabaseService);
     this.chatService = new TelegramChatService(token);
   }
 

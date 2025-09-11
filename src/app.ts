@@ -6,6 +6,7 @@
 import { loadConfig } from './shared/config/index.js';
 import { TGService } from './telegram.client.js';
 import { ProcessUpdateUseCase } from './application/ProcessUpdateUseCase.js';
+import { ChatDatabaseService } from './infrastructure/database/chat.database.service.js';
 
 /**
  * Application bootstrap and dependency injection
@@ -14,10 +15,12 @@ export class App {
   private readonly config = loadConfig();
   private readonly telegramClient: TGService;
   private readonly processUpdateUseCase: ProcessUpdateUseCase;
+  private readonly chatDatabaseService: ChatDatabaseService;
 
   constructor() {
     // Initialize infrastructure adapters
-    this.telegramClient = new TGService(this.config.telegram.token);
+    this.chatDatabaseService = new ChatDatabaseService();
+    this.telegramClient = new TGService(this.config.telegram.token, this.chatDatabaseService);
     
     // Initialize use cases with dependencies
     this.processUpdateUseCase = new ProcessUpdateUseCase(this.telegramClient);
@@ -30,6 +33,10 @@ export class App {
     console.log('Starting Telegram MCP Server...');
     
     try {
+      // Initialize database
+      await this.chatDatabaseService.initialize();
+      console.log('Database service initialized');
+      
       // Verify bot token by getting bot info
       const botInfo = await this.processUpdateUseCase.getBotInfo();
       console.log(`Bot authenticated: @${botInfo.username} (${botInfo.first_name})`);
