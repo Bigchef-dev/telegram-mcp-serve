@@ -1,21 +1,21 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Injectable } from "@nestjs/common";
 import { ITelegramClient } from "../domain/ports/index.js";
 import { ChatDatabaseService } from "../infrastructure/database/chat.database.service.js";
 import type { IMCPTool } from "./tools/index.js";
 import {
-  GetBotInfoTool,
-  SendMessageTool,
-  GetUpdatesTool,
   ForwardMessageTool,
-  PinChatMessageTool,
-  UnpinChatMessageTool,
-  UnpinAllChatMessagesTool,
+  GetBotInfoTool,
+  GetChatsTool,
   GetChatTool,
-  SendPollTool,
+  GetUpdatesTool,
+  PinChatMessageTool,
   SendContactTool,
-  GetChatsTool
+  SendMessageTool,
+  SendPollTool,
+  UnpinAllChatMessagesTool,
+  UnpinChatMessageTool,
 } from "./tools/index.js";
-import { Injectable } from "@nestjs/common";
 
 /**
  * MCP Tools Registry
@@ -27,7 +27,7 @@ export class MCPToolsRegistry {
 
   constructor(
     private readonly telegramClient: ITelegramClient,
-    private readonly chatDatabaseService: ChatDatabaseService,
+    private readonly chatDatabaseService: ChatDatabaseService
   ) {
     this.initializeTools();
   }
@@ -47,7 +47,7 @@ export class MCPToolsRegistry {
       new GetChatTool(this.telegramClient),
       new SendPollTool(this.telegramClient),
       new SendContactTool(this.telegramClient),
-      new GetChatsTool(this.telegramClient, this.chatDatabaseService)
+      new GetChatsTool(this.telegramClient, this.chatDatabaseService),
     ];
 
     for (const tool of tools) {
@@ -61,7 +61,12 @@ export class MCPToolsRegistry {
   registerWithServer(server: McpServer): void {
     for (const tool of this.tools.values()) {
       // Register tool handler - MCP SDK expects parameters in args
-      server.tool(tool.name, tool.description, tool.parametersSchema.shape, tool.execute.bind(tool));
+      server.tool(
+        tool.name,
+        tool.description,
+        tool.parametersSchema.shape,
+        tool.execute.bind(tool)
+      );
     }
   }
 
@@ -82,16 +87,22 @@ export class MCPToolsRegistry {
   /**
    * Get tool names for capability declaration
    */
-  getToolCapabilities(): Record<string, { description: string; parameters: any }> {
-    const capabilities: Record<string, { description: string; parameters: any }> = {};
-    
+  getToolCapabilities(): Record<
+    string,
+    { description: string; parameters: any }
+  > {
+    const capabilities: Record<
+      string,
+      { description: string; parameters: any }
+    > = {};
+
     for (const tool of this.tools.values()) {
       capabilities[tool.name] = {
         description: tool.description,
-        parameters: tool.parametersSchema
+        parameters: tool.parametersSchema,
       };
     }
-    
+
     return capabilities;
   }
 }

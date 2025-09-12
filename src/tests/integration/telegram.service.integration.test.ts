@@ -1,135 +1,171 @@
-import { TGService } from '../../telegram.client.js';
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
+import { ChatDatabaseService } from "../../infrastructure/database/chat.database.service.js";
+import { SqliteDatabase } from "../../infrastructure/database/sqlite.database.js";
+import { TelegramAuthService } from "../../infrastructure/telegram/services/telegram.auth.service.js";
+import { TelegramChatService } from "../../infrastructure/telegram/services/telegram.chat.service.js";
+import { TelegramMessageService } from "../../infrastructure/telegram/services/telegram.message.service.js";
+import { TelegramUpdatesService } from "../../infrastructure/telegram/services/telegram.updates.service.js";
+import { TGService } from "../../telegram.client.js";
 
 // Load environment variables from .env file
 dotenv.config();
 
 // Skip these tests by default to avoid unnecessary API calls
 // Run with: npm test -- --testPathPattern=integration
-describe('TGService Integration Tests', () => {
+describe("TGService Integration Tests", () => {
   let tgService: TGService;
   const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
   beforeAll(() => {
     if (!BOT_TOKEN) {
-      throw new Error('TELEGRAM_BOT_TOKEN environment variable is required for integration tests');
+      throw new Error(
+        "TELEGRAM_BOT_TOKEN environment variable is required for integration tests"
+      );
     }
-    tgService = new TGService(BOT_TOKEN);
+
+    // Create real services for integration testing
+    const sqliteDb = new SqliteDatabase(":memory:"); // Use in-memory database for tests
+    const chatDbService = new ChatDatabaseService(sqliteDb);
+    const authService = new TelegramAuthService(BOT_TOKEN);
+    const messageService = new TelegramMessageService(BOT_TOKEN);
+    const updatesService = new TelegramUpdatesService(BOT_TOKEN);
+    const chatService = new TelegramChatService(BOT_TOKEN, chatDbService);
+
+    tgService = new TGService(
+      BOT_TOKEN,
+      authService,
+      messageService,
+      updatesService,
+      chatService
+    );
   });
 
-  it('should get bot information', async () => {
+  it("should get bot information", async () => {
     const result = await tgService.getMe();
-    
+
     // Verify the response structure
-    expect(result).toHaveProperty('id');
-    expect(result).toHaveProperty('is_bot', true);
-    expect(result).toHaveProperty('first_name');
-    expect(result).toHaveProperty('username');
+    expect(result).toHaveProperty("id");
+    expect(result).toHaveProperty("is_bot", true);
+    expect(result).toHaveProperty("first_name");
+    expect(result).toHaveProperty("username");
   });
 
-  it('should send a message to a chat', async () => {
+  it("should send a message to a chat", async () => {
     // Replace with your actual chat ID
     const TEST_CHAT_ID = process.env.TEST_CHAT_ID;
     if (!TEST_CHAT_ID) {
-      throw new Error('TEST_CHAT_ID environment variable is required for integration tests');
+      throw new Error(
+        "TEST_CHAT_ID environment variable is required for integration tests"
+      );
     }
 
-    const result = await tgService.sendMessage(TEST_CHAT_ID, 'Integration test message');
-    
+    const result = await tgService.sendMessage(
+      TEST_CHAT_ID,
+      "Integration test message"
+    );
+
     // Verify the response structure
-    expect(result).toHaveProperty('message_id');
-    expect(result).toHaveProperty('chat');
-    expect(result.chat).toHaveProperty('id', Number(TEST_CHAT_ID));
-    expect(result).toHaveProperty('text', 'Integration test message');
+    expect(result).toHaveProperty("message_id");
+    expect(result).toHaveProperty("chat");
+    expect(result.chat).toHaveProperty("id", Number(TEST_CHAT_ID));
+    expect(result).toHaveProperty("text", "Integration test message");
   });
 
-  it('should get updates', async () => {
+  it("should get updates", async () => {
     const result = await tgService.getUpdates();
     console.log(result);
     // Verify the response structure
     expect(Array.isArray(result)).toBe(true);
     // Each update should have an update_id
     if (result.length > 0) {
-      expect(result[0]).toHaveProperty('update_id');
+      expect(result[0]).toHaveProperty("update_id");
     }
   });
 
-  it('should send a poll to a chat', async () => {
+  it("should send a poll to a chat", async () => {
     // Replace with your actual chat ID
     const TEST_CHAT_ID = process.env.TEST_CHAT_ID;
     if (!TEST_CHAT_ID) {
-      throw new Error('TEST_CHAT_ID environment variable is required for integration tests');
+      throw new Error(
+        "TEST_CHAT_ID environment variable is required for integration tests"
+      );
     }
 
     const pollParams = {
       chat_id: TEST_CHAT_ID,
-      question: 'Integration Test: What is your favorite programming language?',
+      question: "Integration Test: What is your favorite programming language?",
       options: [
-        { text: 'JavaScript' },
-        { text: 'TypeScript' },
-        { text: 'Python' },
-        { text: 'Java' },
-        { text: 'C#' },
-        { text: 'Go' },
-        { text: 'Rust' },
-        { text: 'Swift' }
+        { text: "JavaScript" },
+        { text: "TypeScript" },
+        { text: "Python" },
+        { text: "Java" },
+        { text: "C#" },
+        { text: "Go" },
+        { text: "Rust" },
+        { text: "Swift" },
       ], // 8 options (within 2-10 limit)
       is_anonymous: false, // Make it public to test different options
-      allows_multiple_answers: true // Allow multiple selections
+      allows_multiple_answers: true, // Allow multiple selections
     };
 
     const result = await tgService.sendPoll(pollParams);
-    
+
     // Verify the response structure
-    expect(result).toHaveProperty('message_id');
-    expect(result).toHaveProperty('chat');
-    expect(result.chat).toHaveProperty('id', Number(TEST_CHAT_ID));
-    expect(result).toHaveProperty('poll');
-    expect(result.poll).toHaveProperty('id');
-    expect(result.poll).toHaveProperty('question', 'Integration Test: What is your favorite programming language?');
-    expect(result.poll).toHaveProperty('options');
-    expect(result.poll?.options).toHaveLength(4);
-    expect(result.poll).toHaveProperty('is_anonymous', true);
-    expect(result.poll).toHaveProperty('allows_multiple_answers', false);
-    expect(result.poll).toHaveProperty('type', 'regular');
-    expect(result.poll).toHaveProperty('is_closed', false);
+    expect(result).toHaveProperty("message_id");
+    expect(result).toHaveProperty("chat");
+    expect(result.chat).toHaveProperty("id", Number(TEST_CHAT_ID));
+    expect(result).toHaveProperty("poll");
+    expect(result.poll).toHaveProperty("id");
+    expect(result.poll).toHaveProperty(
+      "question",
+      "Integration Test: What is your favorite programming language?"
+    );
+    expect(result.poll).toHaveProperty("options");
+    expect(result.poll?.options).toHaveLength(8); // We have 8 options in the poll
+    expect(result.poll).toHaveProperty("is_anonymous", false); // As defined in the poll params
+    expect(result.poll).toHaveProperty("allows_multiple_answers", true); // As defined in the poll params
+    expect(result.poll).toHaveProperty("type", "regular");
+    expect(result.poll).toHaveProperty("is_closed", false);
   });
 
-  it('should send a quiz poll to a chat', async () => {
+  it("should send a quiz poll to a chat", async () => {
     // Replace with your actual chat ID
     const TEST_CHAT_ID = process.env.TEST_CHAT_ID;
     if (!TEST_CHAT_ID) {
-      throw new Error('TEST_CHAT_ID environment variable is required for integration tests');
+      throw new Error(
+        "TEST_CHAT_ID environment variable is required for integration tests"
+      );
     }
 
     const quizParams = {
       chat_id: TEST_CHAT_ID,
-      question: 'Integration Test Quiz: What is 2 + 2?',
-      options: [
-        { text: '3' },
-        { text: '4' },
-        { text: '5' },
-        { text: '22' }
-      ],
-      type: 'quiz' as const,
+      question: "Integration Test Quiz: What is 2 + 2?",
+      options: [{ text: "3" }, { text: "4" }, { text: "5" }, { text: "22" }],
+      type: "quiz" as const,
       correct_option_id: 1, // Index 1 = "4"
-      explanation: 'The correct answer is 4. Basic mathematics!',
+      explanation: "The correct answer is 4. Basic mathematics!",
       is_anonymous: false,
-      open_period: 60 // 1 minute
+      open_period: 60, // 1 minute
     };
 
     const result = await tgService.sendPoll(quizParams);
-    
+
     // Verify the response structure for quiz
-    expect(result).toHaveProperty('message_id');
-    expect(result).toHaveProperty('chat');
-    expect(result.chat).toHaveProperty('id', Number(TEST_CHAT_ID));
-    expect(result).toHaveProperty('poll');
-    expect(result.poll).toHaveProperty('id');
-    expect(result.poll).toHaveProperty('question', 'Integration Test Quiz: What is 2 + 2?');
-    expect(result.poll).toHaveProperty('type', 'quiz');
-    expect(result.poll).toHaveProperty('correct_option_id', 1);
-    expect(result.poll).toHaveProperty('explanation', 'The correct answer is 4. Basic mathematics!');
-    expect(result.poll).toHaveProperty('is_anonymous', false);
+    expect(result).toHaveProperty("message_id");
+    expect(result).toHaveProperty("chat");
+    expect(result.chat).toHaveProperty("id", Number(TEST_CHAT_ID));
+    expect(result).toHaveProperty("poll");
+    expect(result.poll).toHaveProperty("id");
+    expect(result.poll).toHaveProperty(
+      "question",
+      "Integration Test Quiz: What is 2 + 2?"
+    );
+    expect(result.poll).toHaveProperty("type", "quiz");
+    expect(result.poll).toHaveProperty("correct_option_id", 1);
+    expect(result.poll).toHaveProperty(
+      "explanation",
+      "The correct answer is 4. Basic mathematics!"
+    );
+    expect(result.poll).toHaveProperty("is_anonymous", false);
   });
-}); 
+});

@@ -1,3 +1,12 @@
+// Mock sqlite.database to avoid import.meta issues
+jest.mock("./src/infrastructure/database/sqlite.database.js", () => ({
+  SqliteDatabase: jest.fn().mockImplementation(() => ({
+    initialize: jest.fn().mockResolvedValue(undefined),
+    close: jest.fn().mockResolvedValue(undefined),
+    getDatabase: jest.fn().mockReturnValue(null),
+  })),
+}));
+
 // Extend Jest matchers
 expect.extend({
   toBeWithinRange(received, floor, ceiling) {
@@ -16,4 +25,4 @@ expect.extend({
       };
     }
   },
-}); 
+});
