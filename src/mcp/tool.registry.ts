@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Injectable } from "@nestjs/common";
-import { ITelegramClient } from "../domain/ports/index.js";
 import { ChatDatabaseService } from "../infrastructure/database/chat.database.service.js";
+import { TelegramService } from "../infrastructure/index.js";
 import type { IMCPTool } from "./tools/index.js";
 import {
   ForwardMessageTool,
@@ -26,7 +26,7 @@ export class MCPToolsRegistry {
   private readonly tools: Map<string, IMCPTool> = new Map();
 
   constructor(
-    private readonly telegramClient: ITelegramClient,
+    private readonly telegramClient: TelegramService,
     private readonly chatDatabaseService: ChatDatabaseService
   ) {
     this.initializeTools();

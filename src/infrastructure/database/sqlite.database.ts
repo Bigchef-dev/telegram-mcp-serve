@@ -1,7 +1,7 @@
-import sqlite3 from 'sqlite3';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import fs from 'fs';
+import fs from "fs";
+import path from "path";
+import sqlite3 from "sqlite3";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +15,7 @@ export class SqliteDatabase {
   private dbPath: string;
 
   constructor(dbPath?: string) {
-    this.dbPath = dbPath || path.join(__dirname, '../../../data/chats.db');
+    this.dbPath = dbPath || path.join(__dirname, "../../../data/telegram.db");
   }
 
   /**
@@ -30,7 +30,7 @@ export class SqliteDatabase {
           fs.mkdirSync(dataDir, { recursive: true });
         }
       } catch (error) {
-        console.warn('Could not create data directory:', error);
+        console.warn("Could not create data directory:", error);
       }
 
       this.db = new sqlite3.Database(this.dbPath, (err) => {
@@ -38,7 +38,7 @@ export class SqliteDatabase {
           reject(err);
           return;
         }
-        
+
         console.log(`Connected to SQLite database at ${this.dbPath}`);
         this.createTables()
           .then(() => resolve())
@@ -51,7 +51,7 @@ export class SqliteDatabase {
    * Create necessary tables
    */
   private async createTables(): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
+    if (!this.db) throw new Error("Database not initialized");
 
     return new Promise((resolve, reject) => {
       // Create chats table
@@ -75,7 +75,7 @@ export class SqliteDatabase {
           return;
         }
 
-        console.log('Database tables created successfully');
+        console.log("Database tables created successfully");
         resolve();
       });
     });
@@ -93,7 +93,7 @@ export class SqliteDatabase {
           reject(err);
         } else {
           this.db = null;
-          console.log('Database connection closed');
+          console.log("Database connection closed");
           resolve();
         }
       });

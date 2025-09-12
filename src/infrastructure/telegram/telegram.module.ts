@@ -71,6 +71,12 @@ import { TelegramService } from "./telegram.service.js";
       inject: [CONFIG_TOKEN, ChatDatabaseService],
     },
   ],
-  exports: [TelegramService],
+  exports: [
+    TelegramService,
+    TelegramAuthService,
+    TelegramMessageService,
+    TelegramUpdatesService,
+    TelegramChatService,
+  ],
 })
 export class TelegramModule {}
