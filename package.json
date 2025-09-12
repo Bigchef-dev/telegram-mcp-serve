@@ -10,18 +10,26 @@
     "test:coverage": "jest --coverage",
     "build": "tsc",
     "start": "tsx watch src/index.ts",
-    "start:prod": "node dist/index.js"
+    "start:nestjs": "tsx watch src/main.ts",
+    "start:prod": "node dist/index.js",
+    "start:nest:prod": "node dist/main.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.5",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
     "@types/sqlite3": "^3.1.11",
     "axios": "^1.6.7",
     "formdata-node": "^5.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
+    "@nestjs/cli": "^11.0.10",
     "@types/express": "^5.0.3",
     "@types/jest": "^29.5.12",
     "@types/node": "^22.14.1",

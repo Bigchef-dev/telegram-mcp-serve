@@ -20,6 +20,7 @@ export class TelegramChatService extends BaseTelegramService {
   async getChat(params: GetChatParams): Promise<ChatFullInfo> {
     const res = this.request<ChatFullInfo>('getChat', params);
     res.then(data => {
+      console.log('Fetched chat info:', this.chatDatabaseService);
       if (this.chatDatabaseService) {
         this.chatDatabaseService.updateChat(data);
       }

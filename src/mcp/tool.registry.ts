@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ITelegramClient } from "../domain/ports/index.js";
+import { ChatDatabaseService } from "../infrastructure/database/chat.database.service.js";
 import type { IMCPTool } from "./tools/index.js";
 import {
   GetBotInfoTool,
@@ -11,17 +12,23 @@ import {
   UnpinAllChatMessagesTool,
   GetChatTool,
   SendPollTool,
-  SendContactTool
+  SendContactTool,
+  GetChatsTool
 } from "./tools/index.js";
+import { Injectable } from "@nestjs/common";
 
 /**
  * MCP Tools Registry
  * Manages registration and lifecycle of MCP tools
  */
+@Injectable()
 export class MCPToolsRegistry {
   private readonly tools: Map<string, IMCPTool> = new Map();
 
-  constructor(private readonly telegramClient: ITelegramClient) {
+  constructor(
+    private readonly telegramClient: ITelegramClient,
+    private readonly chatDatabaseService: ChatDatabaseService,
+  ) {
     this.initializeTools();
   }
 
@@ -39,7 +46,8 @@ export class MCPToolsRegistry {
       new UnpinAllChatMessagesTool(this.telegramClient),
       new GetChatTool(this.telegramClient),
       new SendPollTool(this.telegramClient),
-      new SendContactTool(this.telegramClient)
+      new SendContactTool(this.telegramClient),
+      new GetChatsTool(this.telegramClient, this.chatDatabaseService)
     ];
 
     for (const tool of tools) {

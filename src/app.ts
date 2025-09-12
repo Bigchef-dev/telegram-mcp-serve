@@ -7,20 +7,21 @@ import { loadConfig } from './shared/config/index.js';
 import { TGService } from './telegram.client.js';
 import { ProcessUpdateUseCase } from './application/ProcessUpdateUseCase.js';
 import { ChatDatabaseService } from './infrastructure/database/chat.database.service.js';
+import { Inject, Injectable } from '@nestjs/common';
 
 /**
  * Application bootstrap and dependency injection
  */
+@Injectable()
 export class App {
   private readonly config = loadConfig();
   private readonly telegramClient: TGService;
   private readonly processUpdateUseCase: ProcessUpdateUseCase;
-  private readonly chatDatabaseService: ChatDatabaseService;
 
-  constructor() {
+  constructor(private readonly chatDatabaseService: ChatDatabaseService) {
     // Initialize infrastructure adapters
-    this.chatDatabaseService = new ChatDatabaseService();
-    this.telegramClient = new TGService(this.config.telegram.token, this.chatDatabaseService);
+
+    this.telegramClient = new TGService(this.config.telegram.token);
     
     // Initialize use cases with dependencies
     this.processUpdateUseCase = new ProcessUpdateUseCase(this.telegramClient);
@@ -77,9 +78,4 @@ export class App {
       }
     }
   }
-}
-
-// Export a factory function for easy testing
-export function createApp(): App {
-  return new App();
 }

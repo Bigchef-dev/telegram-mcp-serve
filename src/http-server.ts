@@ -5,6 +5,7 @@ import { TGService } from "./telegram.client.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js"
 import { randomUUID } from "node:crypto";
+import { Injectable } from "@nestjs/common";
 
 export interface WebServerConfig {
   port: number;
@@ -16,16 +17,15 @@ export interface WebServerConfig {
  * Web server implementation for MCP over HTTP/SSE
  * Provides REST API endpoints and SSE streaming capabilities
  */
+@Injectable()
 export class MCPWebServer {
   private app: express.Application;
-  private serverFactory: MCPServerFactory;
   private config: WebServerConfig;
   private transports: Map<string, StreamableHTTPServerTransport> = new Map();
 
-  constructor(config: WebServerConfig) {
+  constructor(config: WebServerConfig, private readonly serverFactory: MCPServerFactory) {
     this.config = config;
     this.app = express();
-    this.serverFactory = new MCPServerFactory(config.telegramService);
     this.setupMiddleware();
     this.setupRoutes();
   }
